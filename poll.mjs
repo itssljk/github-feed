@@ -44,13 +44,13 @@ function describe(e) {
   switch (e.type) {
     case "PushEvent": {
       const branch = (p.ref ?? "").replace("refs/heads/", "");
-      const n = p.commits?.length ?? p.size ?? 0;
+      const n = p.size ?? p.distinct_size ?? p.commits?.length ?? 0;
       const lines = (p.commits ?? [])
         .slice(0, 5)
         .map((c) => `[\`${c.sha.slice(0, 7)}\`](https://github.com/${repo}/commit/${c.sha}) ${c.message.split("\n")[0]}`)
         .join("\n");
       return {
-        title: `⬆️ ${n} commit${n === 1 ? "" : "s"} to ${repo}@${branch}`,
+        title: n > 0 ? `⬆️ ${n} commit${n === 1 ? "" : "s"} to ${repo}@${branch}` : `⬆️ Pushed to ${repo}@${branch}`,
         url: p.head ? `https://github.com/${repo}/commit/${p.head}` : repoUrl,
         description: lines || undefined,
       };
@@ -93,7 +93,16 @@ function describe(e) {
   }
 }
 
-const fresh = events.filter((e) => WANTED.has(e.type) && seen && !seen.has(e.id)).reverse();
+const cutoff = Date.now() - 2 * 60 * 60 * 1000;
+const fresh = events
+  .filter(
+    (e) =>
+      WANTED.has(e.type) &&
+      seen &&
+      !seen.has(e.id) &&
+      new Date(e.created_at).getTime() > cutoff,
+  )
+  .reverse();
 
 for (const e of fresh) {
   const d = describe(e);
