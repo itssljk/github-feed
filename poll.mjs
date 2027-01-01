@@ -14,7 +14,15 @@ if (!WEBHOOK) {
 
 const res = await fetch(
   `https://api.github.com/users/${USER}/events/public?per_page=30`,
-  { headers: { "User-Agent": "github-feed-poller", Accept: "application/vnd.github+json" } },
+  {
+    headers: {
+      "User-Agent": "github-feed-poller",
+      Accept: "application/vnd.github+json",
+      ...(process.env.GITHUB_TOKEN
+        ? { Authorization: `Bearer ${process.env.GITHUB_TOKEN}` }
+        : {}),
+    },
+  },
 );
 if (!res.ok) {
   console.error(`GitHub API ${res.status}`);
