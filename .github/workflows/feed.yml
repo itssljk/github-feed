@@ -23,6 +23,7 @@ jobs:
       - name: Poll public events and post to Discord
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          GITHUB_TOKEN: ${{ github.token }}
         run: node poll.mjs
       - name: Save state
         run: |
